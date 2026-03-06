@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade Calculator Pro | Academic Performance Analyzer</title>
+    <meta name="description"
+        content="Calculate student grades instantly with our premium Grade Calculator. Professional, fast, and beautifully designed.">
+    <!-- Google Fonts: Outfit & Inter -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@300;400;600;800&display=swap"
+        rel="stylesheet">
+    <!-- Canvas Confetti for "WOW" effect -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            --secondary-gradient: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+            --glass-bg: rgba(15, 23, 42, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --accent-success: #10b981;
+            --accent-warning: #f59e0b;
+            --accent-danger: #ef4444;
+            --card-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --inner-glow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        h1,
+        h2,
+        h3,
+        .brand-font {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: #020617;
+            background-image:
+                radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.15) 0%, transparent 35%),
+                radial-gradient(circle at 100% 100%, rgba(168, 85, 247, 0.15) 0%, transparent 35%),
+                radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 1) 0%, transparent 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+            overflow-x: hidden;
+            padding: 40px 20px;
+            scroll-behavior: smooth;
+        }
+
+        /* Animated Mesh Background */
+        .mesh-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.4;
+            filter: blur(80px);
+        }
+
+        .mesh-circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(40px);
+            animation: move 20s infinite alternate;
+        }
+
+        @keyframes move {
+            0% {
+                transform: translate(0, 0);
+            }
+
+            100% {
+                transform: translate(100px, 100px);
+            }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 30px;
+            animation: reveal 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @media (max-width: 850px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Main Card */
+        .calculator-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            padding: 48px;
+            box-shadow: var(--card-shadow);
+            box-shadow: var(--inner-glow), var(--card-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calculator-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary-gradient);
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 12px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            color: var(--text-sub);
+            margin-bottom: 40px;
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--text-sub);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .input-group input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 16px 20px;
+            color: #fff;
+            font-size: 1.1rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+        }
+
+        .input-group input:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+            transform: translateY(-2px);
+        }
+
+        /* Buttons */
+        .button-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        button.calc-btn {
+            flex: 2;
+            padding: 18px;
+            border: none;
+            border-radius: 16px;
+            background: var(--primary-gradient);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 15px 30px -10px rgba(99, 102, 241, 0.5);
+        }
+
+        button.reset-btn {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: var(--text-sub);
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        button.reset-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        button.calc-btn:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 40px -12px rgba(99, 102, 241, 0.6);
+        }
+
+        /* Results History Panel */
+        .history-panel {
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .history-panel h2 {
+            font-size: 1.4rem;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .history-list {
+            list-style: none;
+            overflow-y: auto;
+            max-height: 480px;
+            padding-right: 8px;
+        }
+
+        .history-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .history-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 12px;
+            animation: slideIn 0.5s ease-out forwards;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-info .name {
+            font-weight: 700;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .history-info .meta {
+            font-size: 0.8rem;
+            color: var(--text-sub);
+        }
+
+        /* Grades Tooltips */
+        .grade-badge {
+            font-size: 0.8rem;
+            font-weight: 800;
+            padding: 6px 12px;
+            border-radius: 8px;
+            text-transform: uppercase;
+        }
+
+        .grade-a {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent-success);
+            border: 1px solid var(--accent-success);
+        }
+
+        .grade-b {
+            background: rgba(59, 130, 246, 0.15);
+            color: #3b82f6;
+            border: 1px solid #3b82f6;
+        }
+
+        .grade-c {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent-warning);
+            border: 1px solid var(--accent-warning);
+        }
+
+        .grade-f {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--accent-danger);
+            border: 1px solid var(--accent-danger);
+        }
+
+        /* Empty State */
+        .empty-history {
+            text-align: center;
+            color: var(--text-sub);
+            margin-top: 60px;
+            font-style: italic;
+        }
+
+        /* Stats Animation */
+        @keyframes reveal {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        #current-result {
+            display: none;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .stat-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .stat-val {
+            font-size: 1.5rem;
+            font-weight: 800;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-sub);
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Mesh Background Nodes -->
+    <div class="mesh-bg">
+        <div class="mesh-circle" style="width: 400px; height: 400px; background: #6366f1; top: -10%; left: -10%;"></div>
+        <div class="mesh-circle" style="width: 500px; height: 500px; background: #a855f7; bottom: -10%; right: -10%;">
+        </div>
+        <div class="mesh-circle" style="width: 300px; height: 300px; background: #10b981; top: 40%; left: 60%;"></div>
+    </div>
+
+    <div class="container">
+        <!-- Main Calculation Side -->
+        <div class="calculator-card">
+            <h1>Grade Pro</h1>
+            <p class="subtitle">Next-gen performance analysis for academic excellence. Enter metrics below to derive
+                instant grading results.</p>
+
+            <div class="input-grid">
+                <div class="input-group full-width">
+                    <label>Student Identity</label>
+                    <input type="text" id="studentName" placeholder="Full legal name" autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label>Subject 1</label>
+                    <input type="number" id="mark1" placeholder="Score / 100" min="0" max="100">
+                </div>
+                <div class="input-group">
+                    <label>Subject 2</label>
+                    <input type="number" id="mark2" placeholder="Score / 100" min="0" max="100">
+                </div>
+                <div class="input-group full-width">
+                    <label>Subject 3</label>
+                    <input type="number" id="mark3" placeholder="Score / 100" min="0" max="100">
+                </div>
+            </div>
+
+            <div class="button-row">
+                <button class="calc-btn" onclick="calculateGrade()">Execute Analysis</button>
+                <button class="reset-btn" onclick="resetForm()">Reset</button>
+            </div>
+
+            <div id="current-result">
+                <div class="stat-box">
+                    <div class="stat">
+                        <span class="stat-label">Calculated Mean</span>
+                        <span class="stat-val brand-font" id="resAvg">0.0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Standing</span>
+                        <span class="stat-val" id="resGrade">---</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Side -->
+        <div class="history-panel">
+            <h2>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                Record History
+            </h2>
+            <div id="history-container" class="history-list">
+                <div class="empty-history">No records analyzed yet...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let historyData = [];
+
+        function resetForm() {
+            document.getElementById('studentName').value = '';
+            document.getElementById('mark1').value = '';
+            document.getElementById('mark2').value = '';
+            document.getElementById('mark3').value = '';
+            document.getElementById('current-result').style.display = 'none';
+        }
+
+        function calculateGrade() {
+            const name = document.getElementById('studentName').value.trim();
+            const m1 = parseFloat(document.getElementById('mark1').value);
+            const m2 = parseFloat(document.getElementById('mark2').value);
+            const m3 = parseFloat(document.getElementById('mark3').value);
+
+            // Validation with Visual Feedback
+            if (!name || isNaN(m1) || isNaN(m2) || isNaN(m3)) {
+                triggerShake();
+                return;
+            }
+
+            // Logic (Synced with Python)
+            const average = (m1 + m2 + m3) / 3;
+            let grade = "";
+            let gClass = "";
+
+            if (average >= 75) { grade = "Grade A"; gClass = "grade-a"; }
+            else if (average >= 60) { grade = "Grade B"; gClass = "grade-b"; }
+            else if (average >= 40) { grade = "Grade C"; gClass = "grade-c"; }
+            else { grade = "Fail"; gClass = "grade-f"; }
+
+            // Update Current Result
+            const resultSection = document.getElementById('current-result');
+            resultSection.style.display = 'block';
+            document.getElementById('resAvg').innerText = average.toFixed(1);
+            document.getElementById('resGrade').innerHTML = `<span class="grade-badge ${gClass}">${grade}</span>`;
+
+            // Confetti for High Performance
+            if (average >= 75) {
+                confetti({
+                    particleCount: 150,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#6366f1', '#a855f7', '#ffffff']
+                });
+            }
+
+            addToHistory(name, average, grade, gClass);
+        }
+
+        function addToHistory(name, avg, grade, gClass) {
+            const container = document.getElementById('history-container');
+            if (historyData.length === 0) container.innerHTML = '';
+
+            const item = { name, avg, grade, gClass, id: Date.now() };
+            historyData.unshift(item);
+
+            const div = document.createElement('div');
+            div.className = 'history-item';
+            div.innerHTML = `
+                <div class="history-info">
+                    <span class="name">${name}</span>
+                    <span class="meta">${avg.toFixed(1)}% Average</span>
+                </div>
+                <span class="grade-badge ${gClass}">${grade}</span>
+            `;
+
+            container.prepend(div);
+
+            // Limit history to 10 items
+            if (historyData.length > 10) {
+                container.removeChild(container.lastChild);
+                historyData.pop();
+            }
+        }
+
+        function triggerShake() {
+            const card = document.querySelector('.calculator-card');
+            card.style.animation = 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both';
+            setTimeout(() => card.style.animation = '', 400);
+        }
+    </script>
+    <style>
+        @keyframes shake {
+
+            10%,
+            90% {
+                transform: translate3d(-1px, 0, 0);
+            }
+
+            20%,
+            80% {
+                transform: translate3d(2px, 0, 0);
+            }
+
+            30%,
+            50%,
+            70% {
+                transform: translate3d(-4px, 0, 0);
+            }
+
+            40%,
+            60% {
+                transform: translate3d(4px, 0, 0);
+            }
+        }
+    </style>
+</body>
+
+</html>
